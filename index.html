@@ -147,6 +147,16 @@ input[type=text]{width:100%;font:16px Manrope,sans-serif;color:var(--ink);backgr
 .choice input:focus-visible+label{outline:3px solid #fff;outline-offset:2px}
 .preview{background:var(--bg2);border:1px dashed var(--line);border-radius:16px;padding:12px 16px;font-size:14px}
 #txt{font-weight:700;overflow-wrap:anywhere;font-size:15px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.two button{min-height:54px}
+button:disabled{opacity:.6;cursor:progress}
+#ask,#done{display:grid;gap:4px}
+#ask[hidden],#done[hidden],.who[hidden]{display:none}
+.thanks{font:600 clamp(18px,5vw,21px)/1.4 Unbounded,sans-serif;color:var(--gold);margin:0 0 12px;text-align:center}
+.who{border-top:1px solid var(--line);padding-top:14px}
+.who ul{list-style:none;margin:8px 0 0;padding:0}
+.who li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-weight:700}
+.who em{font-style:normal;color:#7fd8b5;font-size:14px;white-space:nowrap}.who em.nogo{color:var(--mute)}
 .err{color:#ffb4a8;font-size:14px;min-height:1em;margin:0}
 .small{color:var(--mute);font-size:14px;margin:0;text-align:center}
 .tel{font:600 18px Unbounded,sans-serif;white-space:nowrap;text-decoration:none;display:block;text-align:center}
@@ -243,22 +253,23 @@ footer b{display:block;font:600 24px Unbounded,sans-serif;color:var(--gold);marg
       <p class="kick">Ирцийн хариу</p>
       <h2>Та хүрэлцэн ирэх үү?</h2>
       <form class="card glow form" id="f" novalidate>
-        <div><label for="nm">Таны нэр</label><input type="text" id="nm" autocomplete="name" placeholder="Нэрээ бичнэ үү"></div>
-        <div><span class="lbl">Ирцийн хариу</span>
-          <div class="choice" role="radiogroup" aria-label="Ирцийн хариу">
-            <input type="radio" name="go" id="yes" value="Ирнэ" checked><label for="yes">Ирнэ</label>
-            <input type="radio" name="go" id="no" value="Ирж амжихгүй"><label for="no">Ирж амжихгүй</label>
+        <div id="ask">
+          <label for="nm">Таны нэр</label><input type="text" id="nm" autocomplete="name" maxlength="60" placeholder="Жишээ: Б.Болд">
+          <div class="two">
+            <button class="gold" type="button" id="bYes">Ирнэ</button>
+            <button class="ghost" type="button" id="bNo">Ирж амжихгүй</button>
           </div>
+          <p class="err" id="err" role="alert"></p>
         </div>
-        <div class="preview"><span class="lbl">Илгээх мессеж</span><div id="txt"></div></div>
-        <p class="err" id="err" role="alert"></p>
-        <a class="btn gold" id="smsA" href="sms:60111126" target="_blank" rel="noopener">Мессежээр хариу өгөх</a>
-        <p class="small">Утасны мессеж нээгдэхэд «Илгээх» дарна.</p>
-        <div class="row" style="margin-top:0">
-          <button class="ghost" type="button" id="cpT">Мессеж хуулах</button>
-          <button class="ghost" type="button" id="cpN">Дугаар хуулах</button>
+        <div id="done" hidden>
+          <p class="thanks" id="thx"></p>
+          <button class="ghost" type="button" id="chg">Хариугаа өөрчлөх</button>
         </div>
-        <a class="tel" href="tel:60111126">☎ 6011 1126</a>
+        <div class="who" id="who" hidden>
+          <p class="lbl" id="cnt"></p>
+          <ul id="list"></ul>
+        </div>
+        <p class="small">Асуух зүйл байвал: <a href="tel:60111126" style="white-space:nowrap">6011 1126</a></p>
       </form>
     </section>
 
@@ -354,18 +365,25 @@ $('open').onclick=e=>{const r=$('rest'),was=r.classList.contains('on'),b=e.curre
   if(!was){burst(b.left+b.width/2,b.top,90,'#f6dfa8');setTimeout(()=>{launch(W*.25,H*.25);launch(W*.75,H*.2)},250);setTimeout(()=>launch(W*.5,H*.15),600)}
   e.currentTarget.classList.remove('pulse');setTimeout(()=>{r.scrollIntoView({block:'start'});tlUpd()},700)};
 
-/* RSVP by SMS */
-const NUM='60111126',iOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const msg=()=>{const nm=$('nm').value.trim(),go=document.querySelector('input[name=go]:checked').value;return 'Шинэ жилийн урилга: '+(nm||'(нэр)')+' - '+go};
-const upd=()=>{const m=msg();$('txt').textContent=m;$('smsA').href='sms:'+NUM+(iOS?'&':'?')+'body='+encodeURIComponent(m);if($('nm').value.trim())$('err').textContent=''};
-$('nm').addEventListener('input',upd);document.querySelectorAll('input[name=go]').forEach(r=>r.addEventListener('change',upd));upd();
-$('f').addEventListener('submit',e=>{e.preventDefault();$('smsA').click()});
-const need=()=>{if($('nm').value.trim())return true;$('err').textContent='Нэрээ бичнэ үү';$('nm').focus();return false};
-$('smsA').addEventListener('click',e=>{if(!need()){e.preventDefault();return}upd();const b=e.currentTarget.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,80)});
-const copy=async(t,b)=>{let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(_){}}
-  const old=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=ok?'Хуулагдлаа ✓':'Гараар хуулна уу';setTimeout(()=>b.textContent=old,2000)};
-$('cpT').onclick=e=>{if(need())copy(msg(),e.currentTarget)};
-$('cpN').onclick=e=>copy(NUM,e.currentTarget);
+/* RSVP → Google Sheets */
+const API='https://script.google.com/macros/s/AKfycbwUse_GKaz8S2trPZAMS_ASuD_Gy3iDe5GzvnedAzZwjjLFrLZOR8VKTxeb3sTUB_ccmw/exec';
+const store={get(){try{return JSON.parse(localStorage.getItem('bm-rsvp')||'null')}catch(_){return null}},set(v){try{localStorage.setItem('bm-rsvp',JSON.stringify(v))}catch(_){}}};
+const showDone=v=>{$('thx').textContent=v.answer==='Ирнэ'?`Баярлалаа, ${v.name}! Таныг 12-р сарын 18-нд хүлээж байна.`:`Баярлалаа, ${v.name}. Хариуг тань хүлээн авлаа.`;$('ask').hidden=true;$('done').hidden=false};
+const loadList=()=>fetch(API).then(r=>r.json()).then(d=>{if(!d||!Array.isArray(d.list))return;$('cnt').textContent=`Оролцогчид · ${d.yes} ирнэ`+(d.no?` · ${d.no} ирж амжихгүй`:'');
+  const ul=$('list');ul.textContent='';d.list.slice(0,20).forEach(x=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('em');a.textContent=String(x.n);b.textContent=String(x.a);if(x.a!=='Ирнэ')b.className='nogo';li.append(a,b);ul.append(li)});$('who').hidden=false}).catch(()=>{});
+const send=async answer=>{const name=$('nm').value.trim();if(!name){$('err').textContent='Эхлээд нэрээ бичнэ үү';$('nm').focus();return}
+  const btns=[$('bYes'),$('bNo')];btns.forEach(b=>b.disabled=true);$('err').textContent='Илгээж байна…';
+  const body=new URLSearchParams({name,answer});let ok=false;
+  try{const r=await fetch(API,{method:'POST',body});const j=await r.json();ok=!!j.ok}catch(_){try{await fetch(API,{method:'POST',body,mode:'no-cors'});ok=true}catch(__){}}
+  btns.forEach(b=>b.disabled=false);
+  if(!ok){$('err').textContent='Илгээж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.';return}
+  $('err').textContent='';const v={name,answer};store.set(v);showDone(v);
+  const b=$('f').getBoundingClientRect();burst(b.left+b.width/2,b.top+60,90);setTimeout(loadList,800)};
+$('bYes').onclick=()=>send('Ирнэ');$('bNo').onclick=()=>send('Ирж амжихгүй');
+$('f').addEventListener('submit',e=>{e.preventDefault();send('Ирнэ')});
+$('chg').onclick=()=>{$('done').hidden=true;$('ask').hidden=false;$('nm').focus()};
+{const v=store.get();if(v&&v.name){$('nm').value=v.name;showDone(v)}}
+loadList();
 }
 </script>
 </body>
