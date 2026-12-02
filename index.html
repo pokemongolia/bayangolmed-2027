@@ -163,6 +163,7 @@ button:disabled{opacity:.6;cursor:progress}
 footer{text-align:center;color:var(--mute);font-size:14px;padding:64px 0 30px}
 .flogo{display:inline-block;background:#fff;border-radius:28px;padding:18px 22px;margin-bottom:22px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .flogo img{display:block;width:180px;height:auto}
+.credit{display:block;margin-top:18px;font-size:12px;opacity:.75}
 footer b{display:block;font:600 24px Unbounded,sans-serif;color:var(--gold);margin-bottom:6px}
 .rv{opacity:0;transform:translateY(30px) scale(.98);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
 .rv.in{opacity:1;transform:none}
@@ -273,7 +274,7 @@ footer b{display:block;font:600 24px Unbounded,sans-serif;color:var(--gold);marg
       </form>
     </section>
 
-    <footer class="rv"><div class="flogo"><img src="logo.webp" alt="BG Med лого" width="180" height="174"></div><b>Шинэ оны мэнд!</b>Баянгол Мед ХХК · 2027</footer>
+    <footer class="rv"><div class="flogo"><img src="logo.webp" alt="BG Med лого" width="180" height="174"></div><b>Шинэ оны мэнд!</b>Баянгол Мед ХХК · 2027<small class="credit">Music: <a href="https://www.silvermansound.com/free-music/christmas-spirit" target="_blank" rel="noopener">Christmas Spirit</a> by Shane Ivers – silvermansound.com · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small></footer>
   </main>
 </div>
 
@@ -350,13 +351,18 @@ const initCtx=c=>{ctx=c;const len=ctx.sampleRate*.25|0;noise=ctx.createBuffer(1,
 const mb=$('music');
 const setMusic=on=>{try{if(on){if(!ctx)initCtx(new (window.AudioContext||window.webkitAudioContext)());ctx.resume();if(!timer)timer=setInterval(sched,80)}else{clearInterval(timer);timer=null;ctx&&ctx.suspend()}
     playing=on;mb.classList.toggle('on',on);mb.setAttribute('aria-pressed',on);$('mlab').textContent=on?'Ая унтраах':'Ая асаах'}catch(e){mb.hidden=true}};
-mb.onclick=()=>{muted=playing;setMusic(!playing)};
+/* main song: 'Christmas Spirit' by Shane Ivers (silvermansound.com), CC BY 4.0; the synth above is only a fallback */
+const bgm=new Audio('christmas-spirit.mp3');bgm.loop=true;bgm.preload='auto';bgm.volume=.85;
+bgm.addEventListener('play',()=>ui(true));bgm.addEventListener('pause',()=>ui(false));
+const ui=on=>{mb.classList.toggle('on',on);mb.setAttribute('aria-pressed',on);$('mlab').textContent=on?'Ая унтраах':'Ая асаах'};
+const playSong=()=>{const p=bgm.play();if(p&&p.catch)p.catch(()=>setMusic(true))};
+mb.onclick=()=>{if(playing){muted=true;setMusic(false);return}if(bgm.paused){muted=false;playSong()}else{muted=true;bgm.pause()}};
 
 /* reveal */
 const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12}):null;
 document.querySelectorAll('.rv').forEach(el=>io?io.observe(el):el.classList.add('in'));
 
-$('open').onclick=e=>{const r=$('rest'),was=r.classList.contains('on'),b=e.currentTarget.getBoundingClientRect();r.classList.add('on');if(!muted)setMusic(true);
+$('open').onclick=e=>{const r=$('rest'),was=r.classList.contains('on'),b=e.currentTarget.getBoundingClientRect();r.classList.add('on');if(!muted)playSong();
   if(!was){burst(b.left+b.width/2,b.top,90,'#f6dfa8');setTimeout(()=>{launch(W*.25,H*.25);launch(W*.75,H*.2)},250);setTimeout(()=>launch(W*.5,H*.15),600)}
   e.currentTarget.classList.remove('pulse');setTimeout(()=>{r.scrollIntoView({block:'start'});tlUpd()},700)};
 
