@@ -15,7 +15,6 @@
    PICTURE: shimmering gold-foil 2027 with a swinging crimson bauble, fireworks bursting behind; glass cards below.
    COLOUR and TYPE: deep emerald night, champagne gold, crimson from the BG Med logo; Unbounded + Manrope.
    LAYOUT: full-screen hero, then one 600px column: greeting, date + flip countdown, venue, timeline, memories, RSVP, logo. */
-@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
 :root{color-scheme:dark;--bg:#04221c;--bg2:#021511;--glass:rgba(255,255,255,.055);--ink:#f1f6f3;--mute:#a7c0b7;--gold:#e9c785;--gold2:#b8893a;--red:#c8323f;--line:rgba(233,199,133,.25)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -27,23 +26,23 @@ a{color:var(--gold)}
   radial-gradient(60% 45% at 50% 0%,#0d4a3b 0%,transparent 70%),
   radial-gradient(40% 30% at 85% 20%,rgba(200,50,63,.16),transparent 70%),
   radial-gradient(50% 40% at 10% 60%,rgba(233,199,133,.08),transparent 70%),var(--bg)}
-.stars{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:
+.stars{will-change:opacity;position:fixed;inset:0;z-index:0;pointer-events:none;background-image:
   radial-gradient(1.2px 1.2px at 10% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#fff,transparent),radial-gradient(1.4px 1.4px at 60% 15%,#fff,transparent),
   radial-gradient(1px 1px at 80% 55%,#fff,transparent),radial-gradient(1.2px 1.2px at 45% 40%,#fff,transparent),radial-gradient(1px 1px at 92% 85%,#fff,transparent),
   radial-gradient(1px 1px at 20% 90%,#fff,transparent),radial-gradient(1.3px 1.3px at 70% 92%,#fff,transparent);opacity:.55;animation:tw 4s ease-in-out infinite alternate}
 @keyframes tw{to{opacity:.2}}
-#fx{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#fx{position:fixed;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .wrap{position:relative;z-index:2}
-.top{position:fixed;inset:0 0 auto;z-index:8;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px max(4vw,14px);pointer-events:none}
+.top{position:absolute;inset:0 0 auto;z-index:8;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px max(4vw,14px);pointer-events:none}
 .top>*{pointer-events:auto}
-.top img{height:58px;width:auto;background:#fff;border-radius:14px;padding:4px 7px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.top img{height:54px;width:auto;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
 button,.btn{font:700 16px/1 Manrope,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--gold);cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s;-webkit-tap-highlight-color:transparent}
 .gold{background:linear-gradient(180deg,#f8e1ad,var(--gold2));color:var(--bg2);border-color:#f8e1ad;box-shadow:0 10px 34px rgba(233,199,133,.3)}
-.ghost{background:rgba(2,21,17,.5);color:var(--gold);backdrop-filter:blur(10px)}
+.ghost{background:rgba(2,21,17,.82);color:var(--gold)}
 button:hover,.btn:hover{transform:translateY(-2px)}
 button:focus-visible,.btn:focus-visible,input:focus-visible,.mem:focus-visible,.mems:focus-visible{outline:3px solid #fff;outline-offset:3px}
-#music{min-height:44px;padding:0 16px;font-size:14px}
+#music{position:fixed;top:12px;right:max(4vw,14px);min-height:44px;padding:0 16px;font-size:14px}
 .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
 .eq i{width:3px;height:4px;background:currentColor;border-radius:2px}
 .on .eq i{animation:eq .8s ease-in-out infinite}
@@ -79,11 +78,12 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,.mem:focus-visible,.
 .sec{padding:60px 0 0}
 .kick{color:var(--gold);font-weight:800;font-size:14px;margin:0 0 8px}
 h2{font-size:clamp(26px,6.5vw,36px);margin-bottom:20px}
-.card{position:relative;background:var(--glass);border-radius:28px;padding:clamp(22px,6vw,34px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.07)}
-.glow::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;
-  background:conic-gradient(from var(--a),transparent 0 55%,var(--gold) 75%,#fff6dc 80%,var(--red) 88%,transparent 100%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite}
-@keyframes spin{to{--a:360deg}}
+.card{position:relative;background:var(--glass);border-radius:28px;padding:clamp(22px,6vw,34px);border:1px solid rgba(255,255,255,.07)}
+.glow{overflow:hidden;isolation:isolate;border-color:transparent}
+.glow::before{content:"";position:absolute;left:50%;top:50%;width:220%;aspect-ratio:1;z-index:-2;pointer-events:none;will-change:transform;
+  background:conic-gradient(transparent 0 55%,var(--gold) 75%,#fff6dc 80%,var(--red) 88%,transparent 100%);transform:translate(-50%,-50%);animation:spin 6s linear infinite}
+.glow::after{content:"";position:absolute;inset:1.5px;border-radius:26.5px;background:#0a2a22;z-index:-1;pointer-events:none}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .greet h2{background:linear-gradient(90deg,#f8e1ad,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 .verse{font-weight:700;font-size:clamp(19px,5vw,22px);line-height:1.5;margin:0 0 14px}
 .greet p{margin:0 0 12px}
@@ -112,7 +112,7 @@ h2{font-size:clamp(26px,6.5vw,36px);margin-bottom:20px}
 .tl{list-style:none;margin:0;padding:0 0 0 34px;position:relative}
 .tl::before,.tl::after{content:"";position:absolute;left:10px;top:6px;width:2px;border-radius:2px}
 .tl::before{bottom:6px;background:rgba(255,255,255,.1)}
-.tl::after{height:calc(var(--p,0)*(100% - 12px));background:linear-gradient(var(--gold),var(--red));box-shadow:0 0 12px var(--gold)}
+.tl::after{bottom:6px;transform-origin:top;transform:scaleY(var(--p,0));will-change:transform;background:linear-gradient(var(--gold),var(--red));box-shadow:0 0 12px var(--gold)}
 .tl li{position:relative;padding:10px 0;display:grid;grid-template-columns:4em minmax(0,1fr);gap:12px;align-items:baseline;opacity:.45;transition:opacity .5s}
 .tl li::before{content:"";position:absolute;left:-29px;top:17px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid rgba(255,255,255,.25);transition:.4s}
 .tl li.lit{opacity:1}
@@ -161,7 +161,7 @@ button:disabled{opacity:.6;cursor:progress}
 .small{color:var(--mute);font-size:14px;margin:0;text-align:center}
 .tel{font:600 18px Unbounded,sans-serif;white-space:nowrap;text-decoration:none;display:block;text-align:center}
 footer{text-align:center;color:var(--mute);font-size:14px;padding:64px 0 30px}
-.flogo{display:inline-block;background:#fff;border-radius:28px;padding:18px 22px;margin-bottom:22px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.flogo{display:inline-block;margin-bottom:22px;filter:drop-shadow(0 0 30px rgba(233,199,133,.25))}
 .flogo img{display:block;width:180px;height:auto}
 .credit{display:block;margin-top:18px;font-size:12px;opacity:.75}
 footer b{display:block;font:600 24px Unbounded,sans-serif;color:var(--gold);margin-bottom:6px}
@@ -176,7 +176,7 @@ footer b{display:block;font:600 24px Unbounded,sans-serif;color:var(--gold);marg
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <header class="top">
-  <img src="logo.webp" alt="BG Med лого" width="58" height="56">
+  <img src="logo-gold.webp" alt="BG Med лого" width="56" height="54">
   <button class="ghost" id="music" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="mlab">Ая асаах</span></button>
 </header>
 
@@ -274,7 +274,7 @@ footer b{display:block;font:600 24px Unbounded,sans-serif;color:var(--gold);marg
       </form>
     </section>
 
-    <footer class="rv"><div class="flogo"><img src="logo.webp" alt="BG Med лого" width="180" height="174"></div><b>Шинэ оны мэнд!</b>Баянгол Мед ХХК · 2027<small class="credit">Music: <a href="https://www.silvermansound.com/free-music/christmas-spirit" target="_blank" rel="noopener">Christmas Spirit</a> by Shane Ivers – silvermansound.com · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small></footer>
+    <footer class="rv"><div class="flogo"><img src="logo-gold.webp" alt="BG Med лого" width="180" height="174"></div><b>Шинэ оны мэнд!</b>Баянгол Мед ХХК · 2027<small class="credit">Music: <a href="https://www.silvermansound.com/free-music/christmas-spirit" target="_blank" rel="noopener">Christmas Spirit</a> by Shane Ivers – silvermansound.com · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small></footer>
   </main>
 </div>
 
@@ -295,8 +295,8 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PROG=[["19:30","Зочдоо угтах"],["19:45","Дурсгалын зураг авах"],["20:00","Баярын нээлт"],["20:10","Хүндэтгэлийн мэндчилгээ"],["20:25","Баярын зоог"],["21:00","Урлагийн тоглолт"],["21:30","Хөгжилтэй тоглоом"],["22:00","Азтан шалгаруулах"],["22:30","Баярын бүжиг"],["23:30","Баярын хаалт"]];
 const tl=$('prog');tl.innerHTML=PROG.map(([t,x])=>`<li><time>${t}</time><span>${x}</span></li>`).join('');
 const items=[...tl.children];
-const tlUpd=()=>{const r=tl.getBoundingClientRect(),v=innerHeight*.7;const p=Math.min(1,Math.max(0,(v-r.top)/r.height));tl.style.setProperty('--p',p.toFixed(3));items.forEach(li=>li.classList.toggle('lit',li.getBoundingClientRect().top<v))};
-addEventListener('scroll',tlUpd,{passive:true});
+const tlUpd=()=>{const r=tl.getBoundingClientRect(),v=innerHeight*.7;const p=Math.min(1,Math.max(0,(v-r.top)/r.height));tl.style.setProperty('--p',p.toFixed(3));items.forEach(li=>li.classList.toggle('lit',r.top+li.offsetTop<v))};
+let tlq=0;addEventListener('scroll',()=>{if(!tlq){tlq=requestAnimationFrame(()=>{tlq=0;tlUpd()})}},{passive:true});
 
 /* memories */
 const MEM=[["Хаврын аян","Гуравдугаар сар","#1f8a6a,#0b3b2f"],["Шинэ тасгийн нээлт","Дөрөвдүгээр сар","#c08a32,#5a3a10"],["Зуны аялал","Долдугаар сар","#2a7fa8,#0d3346"],["Спортын наадам","Наймдугаар сар","#c8323f,#4a1219"],["Сайн дурын өдөр","Есдүгээр сар","#6a8f3a,#25360f"],["Шилдэг баг","Арваннэгдүгээр сар","#8a5fb0,#2e1a40"]];
@@ -318,17 +318,20 @@ tick();setInterval(tick,1000);
 /* fireworks */
 const cv=$('fx'),cx=cv.getContext('2d');let W=innerWidth,H=innerHeight,P=[],R=[];
 const COLS=['#f6dfa8','#e9c785','#ffffff','#e0505c','#ff8f6b','#9fe3c4'];
-const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};
+const size=()=>{if(W===innerWidth&&Math.abs(H-innerHeight)<160&&cv.width)return;/* ignore the phone address bar showing/hiding while scrolling */const d=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=Math.max(innerHeight,screen.height||0);cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(d,0,0,d,0,0)};
 const burst=(x,y,n=60,col)=>{if(RM)return;const c=col||COLS[Math.random()*COLS.length|0],c2=COLS[Math.random()*COLS.length|0];for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.2,s=Math.random()*3.2+1.4;P.push({x,y,px:x,py:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,d:Math.random()*.012+.011,c:Math.random()<.75?c:c2})}};
 const launch=(tx,ty)=>{if(RM)return;const x=tx??W*(.15+Math.random()*.7),y=ty??H*(.12+Math.random()*.3);R.push({x,y:H+10,ty:y,vy:-Math.sqrt(2*.09*(H+10-y))})};
 let last=0;
-const frame=t=>{cx.clearRect(0,0,W,H);cx.globalCompositeOperation='lighter';
-  if(t-last>1500&&document.visibilityState==='visible'&&P.length<500){last=t;launch()}
+let dirty=true;
+const frame=t=>{requestAnimationFrame(frame);
+  if(t-last>1600&&document.visibilityState==='visible'&&P.length<400){last=t;launch()}
+  if(!P.length&&!R.length){if(dirty){cx.clearRect(0,0,W,H);dirty=false}return}
+  dirty=true;cx.clearRect(0,0,W,H);cx.globalCompositeOperation='lighter';
   cx.lineWidth=2;
   for(let i=R.length-1;i>=0;i--){const r=R[i],py=r.y;r.vy+=.09;r.y+=r.vy;cx.globalAlpha=.85;cx.strokeStyle='#f6dfa8';cx.beginPath();cx.moveTo(r.x,py+8);cx.lineTo(r.x,r.y);cx.stroke();if(r.vy>=0||r.y<=r.ty){burst(r.x,r.y);R.splice(i,1)}}
   for(let i=P.length-1;i>=0;i--){const p=P[i];p.px=p.x;p.py=p.y;p.vx*=.985;p.vy=p.vy*.985+.035;p.x+=p.vx;p.y+=p.vy;p.l-=p.d;if(p.l<=0){P.splice(i,1);continue}
     cx.globalAlpha=p.l;cx.strokeStyle=p.c;cx.beginPath();cx.moveTo(p.px,p.py);cx.lineTo(p.x,p.y);cx.stroke()}
-  cx.globalAlpha=1;cx.globalCompositeOperation='source-over';requestAnimationFrame(frame)};
+  cx.globalAlpha=1;cx.globalCompositeOperation='source-over'};
 if(!RM){size();addEventListener('resize',size);requestAnimationFrame(frame);
   addEventListener('pointerdown',e=>{if(e.target.closest('input,dialog,.mems,a,button,label'))return;launch(e.clientX,e.clientY)},{passive:true})}
 
@@ -352,7 +355,7 @@ const mb=$('music');
 const setMusic=on=>{try{if(on){if(!ctx)initCtx(new (window.AudioContext||window.webkitAudioContext)());ctx.resume();if(!timer)timer=setInterval(sched,80)}else{clearInterval(timer);timer=null;ctx&&ctx.suspend()}
     playing=on;mb.classList.toggle('on',on);mb.setAttribute('aria-pressed',on);$('mlab').textContent=on?'Ая унтраах':'Ая асаах'}catch(e){mb.hidden=true}};
 /* main song: 'Christmas Spirit' by Shane Ivers (silvermansound.com), CC BY 4.0; the synth above is only a fallback */
-const bgm=new Audio('christmas-spirit.mp3');bgm.loop=true;bgm.preload='auto';bgm.volume=.85;
+const bgm=new Audio('christmas-spirit.mp3');bgm.loop=true;bgm.preload='auto';bgm.volume=.6;
 bgm.addEventListener('play',()=>ui(true));bgm.addEventListener('pause',()=>ui(false));
 const ui=on=>{mb.classList.toggle('on',on);mb.setAttribute('aria-pressed',on);$('mlab').textContent=on?'Ая унтраах':'Ая асаах'};
 const playSong=()=>{const p=bgm.play();if(p&&p.catch)p.catch(()=>setMusic(true))};
