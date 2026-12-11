@@ -174,10 +174,20 @@ button:disabled{opacity:.6;cursor:progress}
 #ask,#done{display:grid;gap:4px}
 #ask[hidden],#done[hidden],.who[hidden]{display:none}
 .thanks{font:600 clamp(18px,5vw,21px)/1.4 Unbounded,sans-serif;color:var(--gold);margin:0 0 12px;text-align:center}
-.who{border-top:1px solid var(--line);padding-top:14px}
-.who ul{list-style:none;margin:8px 0 0;padding:0}
-.who li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-weight:700}
-.who em{font-style:normal;color:#7fd8b5;font-size:14px;white-space:nowrap}.who em.nogo{color:var(--mute)}
+.who{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats div{border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;background:var(--bg2)}
+.stats b{display:block;font:600 26px/1.15 Unbounded,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.stats small{color:var(--mute);font-size:13px;font-weight:700}
+.who input[type=search]{width:100%;font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin:0}
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.chips.clip{max-height:124px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.chips li{padding:7px 12px;border-radius:999px;background:rgba(233,199,133,.1);border:1px solid rgba(233,199,133,.25);font-weight:700;font-size:14px;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
+.chips li.nogo{background:transparent;border-style:dashed;color:var(--mute)}
+.chips li.me{background:var(--gold);border-color:var(--gold);color:#1b1205}
+.chips li.none{background:transparent;border:0;color:var(--mute);font-weight:600;padding-left:0}
+#more{width:100%;min-height:44px;font-size:15px}
+.chips.open{max-height:min(52vh,420px);overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 2px 0;scrollbar-width:thin;scrollbar-color:rgba(233,199,133,.4) transparent}
 .err{color:#ffb4a8;font-size:14px;min-height:1em;margin:0}
 .small{color:var(--mute);font-size:14px;margin:0;text-align:center}
 .tel{font:600 18px Unbounded,sans-serif;white-space:nowrap;text-decoration:none;display:block;text-align:center}
@@ -287,8 +297,11 @@ footer b{display:block;font:600 24px Unbounded,sans-serif;color:var(--gold);marg
           <button class="ghost" type="button" id="chg">Хариугаа өөрчлөх</button>
         </div>
         <div class="who" id="who" hidden>
-          <p class="lbl" id="cnt"></p>
-          <ul id="list"></ul>
+          <p class="lbl" style="margin:0">Оролцогчид</p>
+          <div class="stats"><div><b id="cY">0</b><small>ирнэ</small></div><div><b id="cN">0</b><small>ирж амжихгүй</small></div></div>
+          <input type="search" id="find" placeholder="Нэрээр хайх" aria-label="Оролцогчдоос нэрээр хайх" autocomplete="off" hidden>
+          <ul class="chips clip" id="list"></ul>
+          <button class="ghost" type="button" id="more" hidden></button>
         </div>
         <p class="small">Асуух зүйл байвал: <a href="tel:88192448" style="white-space:nowrap">8819 2448</a></p>
       </form>
@@ -396,8 +409,18 @@ $('open').onclick=e=>{const r=$('rest'),was=r.classList.contains('on'),b=e.curre
 const API='https://script.google.com/macros/s/AKfycbwUse_GKaz8S2trPZAMS_ASuD_Gy3iDe5GzvnedAzZwjjLFrLZOR8VKTxeb3sTUB_ccmw/exec';
 const store={get(){try{return JSON.parse(localStorage.getItem('bm-rsvp')||'null')}catch(_){return null}},set(v){try{localStorage.setItem('bm-rsvp',JSON.stringify(v))}catch(_){}}};
 const showDone=v=>{$('thx').textContent=v.answer==='Ирнэ'?`Баярлалаа, ${v.name}! Таныг 12-р сарын 18-нд хүлээж байна.`:`Баярлалаа, ${v.name}. Хариуг тань хүлээн авлаа.`;$('ask').hidden=true;$('done').hidden=false};
-const loadList=()=>fetch(API).then(r=>r.json()).then(d=>{if(!d||!Array.isArray(d.list))return;$('cnt').textContent=`Оролцогчид · ${d.yes} ирнэ`+(d.no?` · ${d.no} ирж амжихгүй`:'');
-  const ul=$('list');ul.textContent='';d.list.slice(0,20).forEach(x=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('em');a.textContent=String(x.n);b.textContent=String(x.a);if(x.a!=='Ирнэ')b.className='nogo';li.append(a,b);ul.append(li)});$('who').hidden=false}).catch(()=>{});
+let ALL=[],open=false;
+const drawList=()=>{const ul=$('list'),q=$('find').value.trim().toLowerCase(),mine=(store.get()||{}).name;ul.textContent='';
+  const rows=ALL.filter(x=>!q||x.n.toLowerCase().includes(q));
+  rows.forEach(x=>{const li=document.createElement('li');li.textContent=x.n;if(x.a!=='Ирнэ'){li.classList.add('nogo');li.title='Ирж амжихгүй'}if(mine&&x.n.toLowerCase()===mine.toLowerCase())li.classList.add('me');ul.append(li)});
+  if(!rows.length){const li=document.createElement('li');li.className='none';li.textContent=q?'Ийм нэр олдсонгүй':'Одоогоор хариу ирээгүй байна';ul.append(li)}
+  const clip=!open&&!q;ul.classList.toggle('clip',clip);ul.classList.toggle('open',!clip);
+  const over=ul.scrollHeight>ul.clientHeight+4||open;$('more').hidden=!!q||(!over&&!open);$('more').textContent=open?'Хураах':`Бүгдийг харах (${ALL.length})`};
+const loadList=()=>fetch(API,{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!d||!Array.isArray(d.list))return;
+  ALL=d.list.map(x=>({n:String(x.n||'').trim(),a:String(x.a||'')})).filter(x=>x.n).sort((p,q)=>(p.a==='Ирнэ'?0:1)-(q.a==='Ирнэ'?0:1));
+  $('cY').textContent=d.yes;$('cN').textContent=d.no;$('find').hidden=ALL.length<12;$('who').hidden=false;drawList()}).catch(()=>{});
+$('find').addEventListener('input',drawList);
+$('more').onclick=()=>{open=!open;drawList();if(!open)$('who').scrollIntoView({block:'nearest'})};
 const send=async answer=>{const name=$('nm').value.trim();if(!name){$('err').textContent='Эхлээд нэрээ бичнэ үү';$('nm').focus();return}
   const btns=[$('bYes'),$('bNo')];btns.forEach(b=>b.disabled=true);$('err').textContent='Илгээж байна…';
   const body=new URLSearchParams({name,answer});let ok=false;
