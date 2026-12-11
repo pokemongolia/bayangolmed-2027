@@ -59,7 +59,7 @@ button,.btn{font:700 16px/1 Manrope,sans-serif;min-height:48px;padding:0 22px;bo
 .gold{background:linear-gradient(180deg,#f8e1ad,var(--gold2));color:var(--bg2);border-color:#f8e1ad;box-shadow:0 10px 34px rgba(233,199,133,.3)}
 .ghost{background:rgba(2,21,17,.82);color:var(--gold)}
 button:hover,.btn:hover{transform:translateY(-2px)}
-button:focus-visible,.btn:focus-visible,input:focus-visible,.mem:focus-visible,.mems:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:focus-visible,.btn:focus-visible,input:focus-visible,.ph:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #music{position:fixed;top:12px;right:max(4vw,14px);min-height:44px;padding:0 16px;font-size:14px}
 .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
 .eq i{width:3px;height:4px;background:currentColor;border-radius:2px}
@@ -139,17 +139,12 @@ h2{font-size:clamp(26px,6.5vw,36px);margin-bottom:20px}
 .tl span{font-weight:700;font-size:17px;line-height:1.4}
 .tl span small{color:var(--mute);font-weight:600;font-size:14px;white-space:nowrap}
 /* memories */
-.mems{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 16px;scrollbar-width:none;perspective:900px}
-.mems::-webkit-scrollbar{display:none}
-.mem{flex:0 0 min(68%,250px);scroll-snap-align:center;aspect-ratio:4/5;border-radius:24px;border:1px solid rgba(255,255,255,.12);padding:16px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;cursor:pointer;color:#fff;font:800 16px/1.3 Manrope,sans-serif;position:relative;overflow:hidden;transition:transform .4s}
-.mem img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
-.mem::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.75))}
-.mem span{position:relative;z-index:1;text-shadow:0 1px 6px rgba(0,0,0,.6)}
-.mem:hover img{transform:scale(1.05)}
-.mem small{display:block;font-weight:600;opacity:.85;font-size:13px}
-.mem:hover{transform:rotateY(-8deg) translateY(-4px)}
-.nav{display:flex;gap:10px;justify-content:flex-end}
-.nav button{width:48px;padding:0}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ph{grid-column:span 2;display:block;padding:0;border:1px solid rgba(233,199,133,.22);border-radius:18px;overflow:hidden;background:#021511;cursor:zoom-in;min-height:0;-webkit-tap-highlight-color:transparent}
+.ph.half{grid-column:span 1}
+.ph img{display:block;width:100%;height:auto;transition:transform .6s ease}
+@media(hover:hover){.ph:hover img{transform:scale(1.04)}}
+.ph:hover{transform:none}
 .note{color:var(--mute);font-size:13px;margin:8px 0 0}
 dialog{border:1px solid var(--gold);border-radius:24px;background:var(--bg2);color:var(--ink);padding:0;width:min(94vw,720px)}
 dialog[open]{animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
@@ -157,7 +152,10 @@ dialog[open]{animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
 dialog::backdrop{background:rgba(2,12,9,.8);backdrop-filter:blur(4px)}
 .dlg{padding:16px}
 .bigimg{display:block;width:100%;height:auto;max-height:76vh;object-fit:contain;border-radius:14px;background:#000}
-.bigcap{margin:12px 4px 2px;font-weight:800;color:var(--gold);text-align:center}
+.lb{position:relative}
+.lbnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.lbnav button{width:48px;padding:0}
+.lbnav span{font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
 .x{position:absolute;right:10px;top:10px;width:44px;min-height:44px;padding:0;font-size:22px;background:rgba(0,0,0,.5);color:#fff;border-color:transparent;z-index:2}
 /* rsvp */
 .form{display:grid;gap:16px}
@@ -266,10 +264,9 @@ footer b{display:block;font:600 24px Unbounded,sans-serif;color:var(--gold);marg
     </section>
 
     <section class="sec rv">
-      <p class="kick">2026 оны дурсамж</p>
+      <p class="kick">Бидний дурсамж</p>
       <h2>Хамтдаа туулсан жил</h2>
-      <div class="mems" id="mems" tabindex="0" aria-label="Дурсамжийн зургууд"></div>
-      <div class="nav"><button class="ghost" id="prev" aria-label="Өмнөх">←</button><button class="ghost" id="next" aria-label="Дараах">→</button></div>
+      <div class="gal" id="gal"></div>
       <p class="note">Зураг дээр дарж томруулж үзээрэй.</p>
     </section>
 
@@ -303,7 +300,7 @@ footer b{display:block;font:600 24px Unbounded,sans-serif;color:var(--gold);marg
 
 <dialog id="pd">
   <button class="x" id="cls" aria-label="Хаах">×</button>
-  <div class="dlg"><img class="bigimg" id="bigImg" alt=""><p class="bigcap" id="bigCap"></p></div>
+  <div class="dlg lb"><img class="bigimg" id="bigImg" alt="Дурсамжийн зураг"><div class="lbnav"><button class="ghost" id="lbPrev" aria-label="Өмнөх зураг">←</button><span id="lbN">1 / 6</span><button class="ghost" id="lbNext" aria-label="Дараагийн зураг">→</button></div></div>
 </dialog>
 
 <script>
@@ -322,14 +319,18 @@ const tlUpd=()=>{const r=tl.getBoundingClientRect(),v=innerHeight*.7;const p=Mat
 let tlq=0;addEventListener('scroll',()=>{if(!tlq){tlq=requestAnimationFrame(()=>{tlq=0;tlUpd()})}},{passive:true});
 
 /* memories */
-const MEM=[["Өвлийн хөгжилтэй өдөр","Шинэ жил 2025–2026"],["BG Med 20 жил","Шинэ жилийн үдэшлэг"],["Гоёлын үдэш","Шинэ жилийн үдэшлэг"],["Хамт олон","BG Med 20 жил"],["New Year Event","Шинэ жил 2025–2026"],["Better Together","Хамтдаа илүү хүчтэй"]];
-$('mems').innerHTML=MEM.map(([t,s],i)=>`<button class="mem" data-i="${i}" aria-label="${t} зургийг томруулах"><img src="photos/t${i+1}.webp" alt="${t}" width="560" height="700" loading="lazy" decoding="async"><span>${t}<small>${s}</small></span></button>`).join('');
-const pd=$('pd');
-$('mems').addEventListener('click',e=>{const b=e.target.closest('.mem');if(!b)return;const i=+b.dataset.i,[t,s]=MEM[i];$('bigImg').src=`photos/p${i+1}.webp`;$('bigImg').alt=t;$('bigCap').textContent=t+' · '+s;try{pd.showModal()}catch(_){pd.setAttribute('open','')}});
+const PH=[1,5,6,2,3,4]; /* display order: wide, two tall side by side, then wide */
+const TALL=new Set([5,6]);
+$('gal').innerHTML=PH.map(n=>`<button class="ph${TALL.has(n)?' half':''}" data-n="${n}" aria-label="Зургийг томруулах"><img src="photos/t${n}.webp" alt="BG Med хамт олон" decoding="async"${n>2?' loading="lazy"':''}></button>`).join('');
+const pd=$('pd');let cur=0;
+const show=k=>{cur=(k+PH.length)%PH.length;$('bigImg').src=`photos/p${PH[cur]}.webp`;$('lbN').textContent=`${cur+1} / ${PH.length}`};
+$('gal').addEventListener('click',e=>{const b=e.target.closest('.ph');if(!b)return;show(PH.indexOf(+b.dataset.n));document.documentElement.style.overflow='hidden';try{pd.showModal()}catch(_){pd.setAttribute('open','')}});
+pd.addEventListener('close',()=>{document.documentElement.style.overflow=''});
 $('cls').onclick=()=>pd.close();pd.addEventListener('click',e=>{if(e.target===pd)pd.close()});
-const step=d=>{const m=$('mems'),c=m.querySelector('.mem');m.scrollBy({left:d*(c?c.offsetWidth+14:240),behavior:'smooth'})};
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-$('mems').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+$('lbPrev').onclick=()=>show(cur-1);$('lbNext').onclick=()=>show(cur+1);
+pd.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+{let x0=null;pd.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});pd.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)show(cur+(dx<0?1:-1))},{passive:true})}
+PH.forEach(n=>{const i=new Image();i.decoding='async';setTimeout(()=>{i.src=`photos/p${n}.webp`},4000)}); /* warm the large photos after load */
 
 /* countdown with flip */
 const T=new Date('2026-12-18T17:00:00+08:00').getTime(),pad=n=>String(n).padStart(2,'0');
@@ -355,7 +356,7 @@ const frame=t=>{requestAnimationFrame(frame);
     cx.globalAlpha=p.l;cx.strokeStyle=p.c;cx.beginPath();cx.moveTo(p.px,p.py);cx.lineTo(p.x,p.y);cx.stroke()}
   cx.globalAlpha=1;cx.globalCompositeOperation='source-over'};
 if(!RM){size();addEventListener('resize',size);requestAnimationFrame(frame);
-  addEventListener('pointerdown',e=>{if(e.target.closest('input,dialog,.mems,a,button,label'))return;launch(e.clientX,e.clientY)},{passive:true})}
+  addEventListener('pointerdown',e=>{if(e.target.closest('input,dialog,.gal,a,button,label'))return;launch(e.clientX,e.clientY)},{passive:true})}
 
 /* music: Jingle Bells (public domain, 1857), synthesised with Web Audio */
 let ctx=null,timer=null,playing=false,muted=false,idx=0,nextT=0,beat=0,noise=null;
