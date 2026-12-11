@@ -300,7 +300,7 @@ footer b{display:block;font:600 24px Unbounded,sans-serif;color:var(--gold);marg
 
 <dialog id="pd">
   <button class="x" id="cls" aria-label="Хаах">×</button>
-  <div class="dlg lb"><img class="bigimg" id="bigImg" alt="Дурсамжийн зураг"><div class="lbnav"><button class="ghost" id="lbPrev" aria-label="Өмнөх зураг">←</button><span id="lbN">1 / 6</span><button class="ghost" id="lbNext" aria-label="Дараагийн зураг">→</button></div></div>
+  <div class="dlg lb"><img class="bigimg" id="bigImg" alt="Дурсамжийн зураг"><div class="lbnav"><button class="ghost" id="lbPrev" aria-label="Өмнөх зураг">←</button><span id="lbN">1 / 7</span><button class="ghost" id="lbNext" aria-label="Дараагийн зураг">→</button></div></div>
 </dialog>
 
 <script>
@@ -319,18 +319,18 @@ const tlUpd=()=>{const r=tl.getBoundingClientRect(),v=innerHeight*.7;const p=Mat
 let tlq=0;addEventListener('scroll',()=>{if(!tlq){tlq=requestAnimationFrame(()=>{tlq=0;tlUpd()})}},{passive:true});
 
 /* memories */
-const PH=[1,5,6,2,3,4]; /* display order: wide, two tall side by side, then wide */
-const TALL=new Set([5,6]);
-$('gal').innerHTML=PH.map(n=>`<button class="ph${TALL.has(n)?' half':''}" data-n="${n}" aria-label="Зургийг томруулах"><img src="photos/t${n}.webp" alt="BG Med хамт олон" decoding="async"${n>2?' loading="lazy"':''}></button>`).join('');
+const PH=[1,2,3,4,5,6,7]; /* wide, two side by side, wide, two side by side, wide */
+const TALL=new Set([2,3,5,6]); /* shown two per row */
+$('gal').innerHTML=PH.map(n=>`<button class="ph${TALL.has(n)?' half':''}" data-n="${n}" aria-label="Зургийг томруулах"><img src="photos/s${n}.webp" alt="BG Med хамт олон" decoding="async"${n>2?' loading="lazy"':''}></button>`).join('');
 const pd=$('pd');let cur=0;
-const show=k=>{cur=(k+PH.length)%PH.length;$('bigImg').src=`photos/p${PH[cur]}.webp`;$('lbN').textContent=`${cur+1} / ${PH.length}`};
+const show=k=>{cur=(k+PH.length)%PH.length;$('bigImg').src=`photos/g${PH[cur]}.webp`;$('lbN').textContent=`${cur+1} / ${PH.length}`};
 $('gal').addEventListener('click',e=>{const b=e.target.closest('.ph');if(!b)return;show(PH.indexOf(+b.dataset.n));document.documentElement.style.overflow='hidden';try{pd.showModal()}catch(_){pd.setAttribute('open','')}});
 pd.addEventListener('close',()=>{document.documentElement.style.overflow=''});
 $('cls').onclick=()=>pd.close();pd.addEventListener('click',e=>{if(e.target===pd)pd.close()});
 $('lbPrev').onclick=()=>show(cur-1);$('lbNext').onclick=()=>show(cur+1);
 pd.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
 {let x0=null;pd.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});pd.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)show(cur+(dx<0?1:-1))},{passive:true})}
-PH.forEach(n=>{const i=new Image();i.decoding='async';setTimeout(()=>{i.src=`photos/p${n}.webp`},4000)}); /* warm the large photos after load */
+PH.forEach(n=>{const i=new Image();i.decoding='async';setTimeout(()=>{i.src=`photos/g${n}.webp`},4000)}); /* warm the large photos after load */
 
 /* countdown with flip */
 const T=new Date('2026-12-18T17:00:00+08:00').getTime(),pad=n=>String(n).padStart(2,'0');
